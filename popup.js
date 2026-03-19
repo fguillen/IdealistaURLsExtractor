@@ -77,12 +77,10 @@ function renderURLs(urls) {
 
 function readStorage() {
   return new Promise(resolve => {
-    chrome.storage.session.get('scraping', sessionData => {
-      chrome.storage.local.get('results', localData => {
-        resolve({
-          scraping: sessionData.scraping || null,
-          results: localData.results || null,
-        });
+    chrome.storage.local.get(['scraping', 'results'], data => {
+      resolve({
+        scraping: data.scraping || null,
+        results: data.results || null,
       });
     });
   });
@@ -107,8 +105,8 @@ function listenForCompletion() {
         showIdle(`Stopped — ${results.urls.length} URLs collected`);
       }
     }
-    // Update live URL count from session storage changes
-    if (area === 'session' && changes.scraping) {
+    // Update live URL count from local storage scraping state changes
+    if (area === 'local' && changes.scraping) {
       const s = changes.scraping.newValue;
       if (s && s.active) {
         showScraping(s.pageCount, s.urls.length);
@@ -169,7 +167,7 @@ async function stopScraping() {
     await chrome.tabs.sendMessage(tab.id, { type: 'ABORT_SCRAPING' });
   } catch {
     // Tab may have navigated; clear session manually
-    await new Promise(resolve => chrome.storage.session.remove('scraping', resolve));
+    await new Promise(resolve => chrome.storage.local.remove('scraping', resolve));
     showIdle('Stopped.');
   }
 }
@@ -188,10 +186,7 @@ btnCopy.addEventListener('click', () => {
 
 async function resetAll() {
   stopListening();
-  await Promise.all([
-    new Promise(resolve => chrome.storage.session.remove('scraping', resolve)),
-    new Promise(resolve => chrome.storage.local.remove('results', resolve)),
-  ]);
+  await new Promise(resolve => chrome.storage.local.remove(['scraping', 'results'], resolve));
   elOutput.value = '';
   elCount.textContent = '';
   showIdle();
