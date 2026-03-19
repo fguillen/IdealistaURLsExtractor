@@ -13,14 +13,17 @@ const NEXT_PAGE_DELAY_MS = 800;
 // --- DOM helpers ---
 
 function extractPropertyURLs() {
+  console.log('Extracting property URLs from current page...');
   const pattern = /\/inmueble\/\d+\//;
   const urls = new Set();
+  console.log(`Scanning ${document.links.length} links for pattern ${pattern}`);
   for (const a of document.querySelectorAll('a[href]')) {
     const href = a.getAttribute('href');
     if (pattern.test(href)) {
       urls.add(new URL(href, location.origin).href);
     }
   }
+  console.log(`Found ${urls.size} property URLs on this page.`);
   return urls;
 }
 
@@ -43,18 +46,21 @@ function readSession() {
 }
 
 function writeSession(scraping) {
+  console.log('Saving session state:', scraping);
   return new Promise(resolve => {
     chrome.storage.session.set({ scraping }, resolve);
   });
 }
 
 function clearSession() {
+  console.log('Clearing session state');
   return new Promise(resolve => {
     chrome.storage.session.remove('scraping', resolve);
   });
 }
 
 function writeResults(results) {
+  console.log('Saving final results:', results);
   return new Promise(resolve => {
     chrome.storage.local.set({ results }, resolve);
   });
@@ -63,6 +69,7 @@ function writeResults(results) {
 // --- Core scraping step ---
 
 async function runScrapingStep(state) {
+  console.log(`Scraping page ${state.pageCount + 1}...`);
   const newURLs = extractPropertyURLs();
 
   // Merge with previously accumulated URLs (deduplicate via Set)
@@ -120,20 +127,22 @@ function registerMessageListener() {
   });
 }
 
-// --- Entry point ---
+// --- Entry point (guard against duplicate injection) ---
 
 (async function main() {
-  const state = await readSession();
+  if (window.__idealistaExtractorLoaded) return;
+  window.__idealistaExtractorLoaded = true;
 
-  if (!state || !state.active) {
-    registerMessageListener();
-    return;
-  }
+  // Register synchronously so the listener is ready before any async work,
+  // ensuring messages sent immediately after executeScript are not missed.
+  registerMessageListener();
+
+  const state = await readSession();
+  if (!state || !state.active) return;
 
   // Guard: stale session
   if (Date.now() - state.startedAt > STALE_SESSION_MS) {
     await clearSession();
-    registerMessageListener();
     return;
   }
 

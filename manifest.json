@@ -21,7 +21,7 @@
     }
   ],
 
-  "permissions": ["storage", "tabs", "activeTab"],
+  "permissions": ["storage", "tabs", "activeTab", "scripting"],
 
   "host_permissions": ["*://*.idealista.com/*"]
 }

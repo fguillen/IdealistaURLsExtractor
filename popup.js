@@ -140,10 +140,13 @@ async function startScraping() {
   btnStart.disabled = true;
 
   try {
+    // Inject the content script in case the tab was open before the extension loaded
+    await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content.js'] });
     await chrome.tabs.sendMessage(tab.id, { type: 'START_SCRAPING', tabId: tab.id });
     showScraping(0, 0);
     listenForCompletion();
-  } catch {
+  } catch (error) {
+    console.error('Failed to start scraping:', error);
     showError('Could not connect to the page. Try reloading it.');
     btnStart.disabled = false;
   }
