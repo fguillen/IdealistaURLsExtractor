@@ -116,6 +116,17 @@
 
     #btn-copy:hover:not(:disabled) { background: #e0e0e0; }
 
+    #btn-reset {
+      background: none;
+      color: #999;
+      font-size: 12px;
+      font-weight: 400;
+      flex: none;
+      padding: 8px 8px;
+    }
+
+    #btn-reset:hover { color: #c00; }
+
     .url-count {
       font-size: 11px;
       color: #888;
@@ -139,6 +150,7 @@
       <button id="btn-start">Extract URLs</button>
       <button id="btn-stop" hidden>Stop</button>
       <button id="btn-copy" hidden>Copy all</button>
+      <button id="btn-reset" hidden>Reset</button>
     </div>
   </main>
 

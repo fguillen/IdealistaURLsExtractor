@@ -14,6 +14,7 @@ const elCount    = document.getElementById('url-count');
 const btnStart   = document.getElementById('btn-start');
 const btnStop    = document.getElementById('btn-stop');
 const btnCopy    = document.getElementById('btn-copy');
+const btnReset   = document.getElementById('btn-reset');
 
 let storageListener = null;
 
@@ -25,6 +26,7 @@ function showIdle(message = 'Ready — navigate to a search results page') {
   btnStart.disabled = false;
   btnStop.hidden = true;
   btnCopy.hidden = true;
+  btnReset.hidden = true;
 }
 
 function showScraping(pageCount = 0, urlCount = 0) {
@@ -39,6 +41,7 @@ function showScraping(pageCount = 0, urlCount = 0) {
   btnStart.hidden = true;
   btnStop.hidden = false;
   btnCopy.hidden = true;
+  btnReset.hidden = true;
 }
 
 function showDone(results) {
@@ -48,6 +51,7 @@ function showDone(results) {
   btnStart.disabled = false;
   btnStop.hidden = true;
   btnCopy.hidden = false;
+  btnReset.hidden = false;
 }
 
 function showError(msg) {
@@ -56,6 +60,7 @@ function showError(msg) {
   btnStart.disabled = false;
   btnStop.hidden = true;
   btnCopy.hidden = true;
+  btnReset.hidden = true;
 }
 
 function setStatus(text, type = '') {
@@ -97,6 +102,7 @@ function listenForCompletion() {
         if (results.urls.length > 0) {
           renderURLs(results.urls);
           btnCopy.hidden = false;
+          btnReset.hidden = false;
         }
         showIdle(`Stopped — ${results.urls.length} URLs collected`);
       }
@@ -122,6 +128,7 @@ function stopListening() {
 // --- Start scraping ---
 
 async function startScraping() {
+  console.log('Starting scraping process...');
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 
   if (!tab) {
@@ -177,10 +184,24 @@ btnCopy.addEventListener('click', () => {
   });
 });
 
+// --- Reset ---
+
+async function resetAll() {
+  stopListening();
+  await Promise.all([
+    new Promise(resolve => chrome.storage.session.remove('scraping', resolve)),
+    new Promise(resolve => chrome.storage.local.remove('results', resolve)),
+  ]);
+  elOutput.value = '';
+  elCount.textContent = '';
+  showIdle();
+}
+
 // --- Button wiring ---
 
 btnStart.addEventListener('click', startScraping);
 btnStop.addEventListener('click', stopScraping);
+btnReset.addEventListener('click', resetAll);
 
 // --- On popup open: restore state from storage ---
 
@@ -195,6 +216,7 @@ btnStop.addEventListener('click', stopScraping);
   if (results && results.status === 'aborted' && results.urls.length > 0) {
     renderURLs(results.urls);
     btnCopy.hidden = false;
+    btnReset.hidden = false;
     showIdle(`Last run stopped — ${results.urls.length} URLs`);
     return;
   }
