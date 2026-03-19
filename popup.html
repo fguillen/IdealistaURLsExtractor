@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Idealista URL Extractor</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 13px;
+      width: 340px;
+      background: #fff;
+      color: #1a1a1a;
+    }
+
+    header {
+      background: #e00;
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    header h1 {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    main {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    #status-bar {
+      font-size: 12px;
+      color: #555;
+      min-height: 18px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #status-bar.error { color: #c00; }
+    #status-bar.success { color: #080; }
+
+    .spinner {
+      width: 12px;
+      height: 12px;
+      border: 2px solid #ccc;
+      border-top-color: #e00;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #output {
+      width: 100%;
+      height: 200px;
+      resize: vertical;
+      font-family: 'SF Mono', 'Menlo', 'Consolas', monospace;
+      font-size: 11px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 8px;
+      color: #1a1a1a;
+      background: #f9f9f9;
+      line-height: 1.5;
+    }
+
+    #output:focus { outline: none; border-color: #e00; }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      flex: 1;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #btn-start {
+      background: #e00;
+      color: #fff;
+    }
+
+    #btn-start:hover:not(:disabled) { background: #c00; }
+
+    #btn-stop {
+      background: #f0f0f0;
+      color: #333;
+    }
+
+    #btn-stop:hover:not(:disabled) { background: #e0e0e0; }
+
+    #btn-copy {
+      background: #f0f0f0;
+      color: #333;
+    }
+
+    #btn-copy:hover:not(:disabled) { background: #e0e0e0; }
+
+    .url-count {
+      font-size: 11px;
+      color: #888;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Idealista URL Extractor</h1>
+  </header>
+
+  <main>
+    <div id="status-bar">Ready — navigate to a search results page</div>
+
+    <textarea id="output" readonly placeholder="URLs will appear here..."></textarea>
+
+    <div class="url-count" id="url-count"></div>
+
+    <div class="actions">
+      <button id="btn-start">Extract URLs</button>
+      <button id="btn-stop" hidden>Stop</button>
+      <button id="btn-copy" hidden>Copy all</button>
+    </div>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>
